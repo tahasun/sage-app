@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "production-ready"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: yarn
+          cache-dependency-path: |
+            packages/api/yarn.lock
+            packages/client/yarn.lock
+
+      - name: Install API dependencies
+        run: yarn install --frozen-lockfile
+        working-directory: packages/api
+
+      - name: Typecheck API
+        run: yarn tsc --noEmit
+        working-directory: packages/api
+
+      - name: Install client dependencies
+        run: yarn install --frozen-lockfile
+        working-directory: packages/client
+
+      - name: Typecheck and build client
+        run: yarn build
+        working-directory: packages/client
