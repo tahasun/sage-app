@@ -10,7 +10,11 @@
     "dev:client": "cd packages/client && yarn dev",
     "dev:api": "cd packages/api && yarn dev"
     },
+    "dependencies": {
+      "@libsql/client": "^0.15.15"
+    },
     "devDependencies": {
+      "@types/node": "^20.17.10",
       "typescript": "^5.0.2"
     }
   }

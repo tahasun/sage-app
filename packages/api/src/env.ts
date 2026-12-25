@@ -27,7 +27,7 @@ export function loadEnv(): void {
 }
 
 export function isLocalStorage(): boolean {
-  const url = process.env.TURSO_DATABASE_URL?.trim();
+  const url = process.env.SAGE_TURSO_DATABASE_URL?.trim();
   return !url || url.startsWith('file:');
 }
 
