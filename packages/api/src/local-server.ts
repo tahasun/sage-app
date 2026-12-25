@@ -1,8 +1,14 @@
 import { createServer } from 'node:http';
-import { loadEnv } from './env.js';
+import { isLocalStorage, loadEnv } from './env.js';
 import { handleFetch } from './handler.js';
+import { migrate } from './schema.js';
+import { seedIfEmpty } from './seed.js';
 
 loadEnv();
+await migrate();
+if (isLocalStorage()) {
+  await seedIfEmpty();
+}
 
 const port = Number(process.env.API_PORT || 3001);
 
