@@ -1,0 +1,16 @@
+export const theme = {
+  bg: '#f4f3ee',
+  card: '#ffffff',
+  ink: '#1c1c1c',
+  muted: '#8a8a82',
+  line: '#e4e2d8',
+  dark: '#1f3328',
+  sage: '#5c7a52',
+  sageSoft: '#e7efe3',
+  danger: '#c0392b',
+  radius: '16px',
+  radiusSm: '12px',
+  phone: '480px',
+  navHeight: '72px',
+  cartBarHeight: '64px',
+} as const;

@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.local
+*.db
+*.db-journal
+packages/api/data
+.vercel
+.DS_Store

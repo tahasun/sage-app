@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd packages/client && yarn install && yarn build",
+  "outputDirectory": "packages/client/dist",
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

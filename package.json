@@ -6,8 +6,9 @@
     "author": "Tahasun Tarannum",
     "license": "MIT",
     "scripts": {
-      "dev": "cd client && yarn dev",
-      "server": "cd sage-api && yarn start"
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "cd packages/client && yarn dev",
+    "dev:api": "cd packages/api && yarn dev"
     },
     "devDependencies": {
       "typescript": "^5.0.2"
