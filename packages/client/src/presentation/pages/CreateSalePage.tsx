@@ -94,7 +94,10 @@ export const CreateSalePage: React.FC = () => {
 
   const handleServiceClick = useCallback(
     (service: ServiceDTO) => {
-      if (cart.isServiceSelected(service.id)) return;
+      if (cart.isServiceSelected(service.id)) {
+        cart.removeItem(`srv-${service.id}`);
+        return;
+      }
       if (service.priceType === 'variant' && service.variants) {
         setPendingService({ service, type: 'variant' });
       } else if (service.priceType === 'range' && service.priceMin !== undefined) {
@@ -102,6 +105,17 @@ export const CreateSalePage: React.FC = () => {
       } else {
         cart.addService(service);
       }
+    },
+    [cart]
+  );
+
+  const handleBundleClick = useCallback(
+    (bundle: (typeof bundles)[number]) => {
+      if (cart.isBundleSelected(bundle.id)) {
+        cart.removeItem(`bnd-${bundle.id}`);
+        return;
+      }
+      cart.addBundle(bundle);
     },
     [cart]
   );
@@ -152,7 +166,7 @@ export const CreateSalePage: React.FC = () => {
                 key={bundle.id}
                 bundle={bundle}
                 isSelected={cart.isBundleSelected(bundle.id)}
-                onSelect={() => cart.addBundle(bundle)}
+                onSelect={() => handleBundleClick(bundle)}
               />
             ))}
           </BundleList>
