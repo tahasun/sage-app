@@ -1,0 +1,271 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import styled from 'styled-components';
+import { useNavigate, useParams } from 'react-router-dom';
+import { t } from '@i18n';
+import { useSales } from '../hooks/useSales';
+import { useCatalog } from '../hooks/useCatalog';
+import { SaleDTO, SaleItemDTO } from '@application/dto/SaleDTO';
+import { PaymentMethod } from '@domain/entities/Sale';
+import { theme } from '../theme';
+import { ErrorBanner } from '../components/ErrorBanner/ErrorBanner';
+import { toUserError } from '../errors';
+
+const Page = styled.div`
+  min-height: 100vh;
+  background: ${theme.bg};
+  padding: 24px 16px 160px;
+`;
+
+const Title = styled.h1`
+  margin: 0 0 12px;
+  font-size: 28px;
+  font-weight: 800;
+`;
+
+const Badge = styled.div`
+  display: inline-block;
+  background: ${theme.sageSoft};
+  color: ${theme.dark};
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 12px;
+`;
+
+const Note = styled.p`
+  font-size: 13px;
+  color: ${theme.muted};
+  margin: 0 0 16px;
+  line-height: 1.5;
+`;
+
+const ItemCard = styled.div`
+  background: ${theme.card};
+  border: 1px solid ${theme.line};
+  border-radius: ${theme.radius};
+  padding: 14px 16px;
+  margin-bottom: 10px;
+`;
+
+const ItemHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+`;
+
+const ItemName = styled.div`
+  font-size: 16px;
+  font-weight: 700;
+`;
+
+const StylistSelect = styled.select`
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid ${theme.line};
+  border-radius: 12px;
+  padding: 0 12px;
+  background: ${theme.card};
+`;
+
+const TotalRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  font-size: 24px;
+  font-weight: 800;
+  margin: 16px 0;
+`;
+
+const Footer = styled.div`
+  position: fixed;
+  left: 50%;
+  bottom: calc(${theme.navHeight} + 8px);
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), calc(${theme.phone} - 24px));
+`;
+
+const SaveButton = styled.button`
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  border-radius: 14px;
+  background: ${theme.sage};
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+
+  &:disabled {
+    background: #ddd9cc;
+    color: #8a877c;
+  }
+`;
+
+const BackButton = styled.button`
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid ${theme.line};
+  border-radius: 12px;
+  background: ${theme.card};
+`;
+
+const Message = styled.div`
+  padding: 48px 16px;
+  text-align: center;
+  color: ${theme.muted};
+`;
+
+interface EditableItem extends SaleItemDTO {
+  editedStylistId: string;
+  editedStylistName: string;
+}
+
+export const EditSalePage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { getSaleById, createSale } = useSales();
+  const { staff } = useCatalog();
+
+  const [originalSale, setOriginalSale] = useState<SaleDTO | null>(null);
+  const [editedItems, setEditedItems] = useState<EditableItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadSale = async () => {
+      if (!id) return;
+
+      try {
+        setLoading(true);
+        setLoadError(null);
+        const sale = await getSaleById(id);
+        if (sale) {
+          setOriginalSale(sale);
+          setEditedItems(
+            sale.items.map((item) => ({
+              ...item,
+              editedStylistId: item.stylistId,
+              editedStylistName: item.stylistName,
+            }))
+          );
+        }
+      } catch (err) {
+        setLoadError(toUserError(err, t.errors.saleLoadFailed));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadSale();
+  }, [id, getSaleById]);
+
+  const handleStylistChange = useCallback(
+    (itemId: string, stylistId: string) => {
+      const selectedStaff = staff.find((s) => s.id === stylistId);
+      if (!selectedStaff) return;
+
+      setEditedItems((prev) =>
+        prev.map((item) =>
+          item.id === itemId
+            ? {
+                ...item,
+                editedStylistId: selectedStaff.id,
+                editedStylistName: selectedStaff.nameBn || selectedStaff.name,
+              }
+            : item
+        )
+      );
+    },
+    [staff]
+  );
+
+  const handleSave = useCallback(async () => {
+    if (!originalSale || saving) return;
+
+    try {
+      setSaving(true);
+      setSaveError(null);
+      const newSale = await createSale({
+        items: editedItems.map((item) => ({
+          type: item.type,
+          referenceId: item.referenceId,
+          name: item.name,
+          nameBn: item.nameBn,
+          price: item.price,
+          stylistId: item.editedStylistId,
+          stylistName: item.editedStylistName,
+          includedItems: item.includedItems,
+        })),
+        discounts: originalSale.discounts,
+        subtotal: originalSale.subtotal,
+        totalDiscount: originalSale.totalDiscount,
+        payment: {
+          method: originalSale.payment.method as PaymentMethod,
+          amount: originalSale.total,
+          bkashTransactionId: originalSale.payment.bkashTransactionId,
+          cashAmount: originalSale.payment.cashAmount,
+          cardAmount: originalSale.payment.cardAmount,
+        },
+        amendedFromId: originalSale.id,
+      });
+
+      navigate(`/invoice/${newSale.id}?amended=true&from=${originalSale.invoiceNumber}`);
+    } catch (err) {
+      setSaveError(toUserError(err, t.errors.amendFailed));
+    } finally {
+      setSaving(false);
+    }
+  }, [originalSale, editedItems, createSale, navigate, saving]);
+
+  if (loading) return <Message>{t.common.loading}</Message>;
+  if (loadError) return <Message>{loadError}</Message>;
+  if (!originalSale) return <Message>{t.errors.saleNotFound}</Message>;
+
+  return (
+    <Page>
+      <Title>{t.salesRecords.editSale}</Title>
+      <ErrorBanner message={saveError} />
+      <Badge>
+        {t.invoice.invoiceNumber} #{originalSale.invoiceNumber} {t.salesRecords.amendingInvoice}
+      </Badge>
+      <Note>{t.salesRecords.editNote}</Note>
+
+      {editedItems.map((item) => (
+        <ItemCard key={item.id}>
+          <ItemHeader>
+            <ItemName>{item.nameBn}</ItemName>
+            <strong>{item.priceFormatted}</strong>
+          </ItemHeader>
+          <StylistSelect
+            value={item.editedStylistId}
+            onChange={(e) => handleStylistChange(item.id, e.target.value)}
+          >
+            {staff.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.nameBn || s.name}
+              </option>
+            ))}
+          </StylistSelect>
+        </ItemCard>
+      ))}
+
+      <TotalRow>
+        <span>{t.createSale.total}</span>
+        <span>{originalSale.totalFormatted}</span>
+      </TotalRow>
+      <Note>
+        {t.salesRecords.amendNote} #{originalSale.invoiceNumber} {t.salesRecords.amendNoteEnd}
+      </Note>
+
+      <Footer>
+        <SaveButton onClick={handleSave} disabled={saving}>
+          {saving ? 'সংরক্ষণ হচ্ছে...' : t.salesRecords.saveNewInvoice}
+        </SaveButton>
+        <BackButton onClick={() => navigate('/sales')}>{t.invoice.goBack}</BackButton>
+      </Footer>
+    </Page>
+  );
+};
