@@ -88,7 +88,7 @@ export async function handleFetch(request: Request): Promise<Response> {
     const query = url.searchParams;
 
     if (method === 'GET' && pathname === '/api/health') {
-      return json({ ok: true, storage: process.env.TURSO_DATABASE_URL ? 'turso' : 'local-file' });
+      return json({ ok: true, storage: process.env.SAGE_TURSO_DATABASE_URL ? 'turso' : 'local-file' });
     }
 
     if (method === 'POST' && (pathname === '/api/auth/login' || pathname === '/api/auth/pin')) {

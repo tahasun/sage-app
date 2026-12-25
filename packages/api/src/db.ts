@@ -9,7 +9,7 @@ const defaultFileUrl = `file:${resolve(here, '../data/sage.db')}`;
 let client: Client | null = null;
 
 function resolveDatabaseUrl(): string {
-  const configured = process.env.TURSO_DATABASE_URL?.trim();
+  const configured = process.env.SAGE_TURSO_DATABASE_URL?.trim();
   if (!configured) {
     return defaultFileUrl;
   }
@@ -38,7 +38,7 @@ export function getDb(): Client {
 
   client = createClient({
     url,
-    authToken: process.env.TURSO_AUTH_TOKEN || undefined,
+    authToken: process.env.SAGE_TURSO_AUTH_TOKEN || undefined,
   });
 
   return client;

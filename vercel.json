@@ -1,5 +1,6 @@
 {
-  "buildCommand": "cd packages/client && yarn install && yarn build",
+  "installCommand": "yarn install && yarn --cwd packages/api install --frozen-lockfile && yarn --cwd packages/client install --frozen-lockfile",
+  "buildCommand": "yarn --cwd packages/client build",
   "outputDirectory": "packages/client/dist",
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
