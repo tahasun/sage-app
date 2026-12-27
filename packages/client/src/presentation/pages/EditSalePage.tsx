@@ -13,7 +13,7 @@ import { toUserError } from '../errors';
 const Page = styled.div`
   min-height: 100dvh;
   background: ${theme.bg};
-  padding: 24px 16px calc(180px + env(safe-area-inset-bottom));
+  padding: 24px 16px calc(220px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`
@@ -85,6 +85,39 @@ const TotalRow = styled.div`
   font-size: 24px;
   font-weight: 800;
   margin: 16px 0;
+`;
+
+const PayLabel = styled.div`
+  color: ${theme.muted};
+  font-size: 14px;
+  margin-bottom: 10px;
+`;
+
+const PayGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+`;
+
+const PayButton = styled.button<{ $active: boolean; $disabled?: boolean }>`
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid ${(p) => (p.$active ? theme.dark : theme.line)};
+  background: ${(p) => (p.$active ? theme.dark : theme.card)};
+  color: ${(p) => (p.$disabled ? theme.muted : p.$active ? '#fff' : theme.ink)};
+  font-weight: 600;
+  opacity: ${(p) => (p.$disabled ? 0.55 : 1)};
+`;
+
+const Input = styled.input`
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid ${theme.line};
+  padding: 0 12px;
+  background: ${theme.card};
+  margin-bottom: 12px;
 `;
 
 const Footer = styled.div`
@@ -159,6 +192,8 @@ export const EditSalePage: React.FC = () => {
 
   const [originalSale, setOriginalSale] = useState<SaleDTO | null>(null);
   const [editedItems, setEditedItems] = useState<EditableItem[]>([]);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  const [bkashTransactionId, setBkashTransactionId] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -182,6 +217,8 @@ export const EditSalePage: React.FC = () => {
               editedIncludedServices: hydrateIncludedServices(item),
             }))
           );
+          setPaymentMethod(sale.payment.method === 'split' ? null : (sale.payment.method as PaymentMethod));
+          setBkashTransactionId(sale.payment.bkashTransactionId || '');
         }
       } catch (err) {
         setLoadError(toUserError(err, t.errors.saleLoadFailed));
@@ -226,7 +263,7 @@ export const EditSalePage: React.FC = () => {
   );
 
   const handleSave = useCallback(async () => {
-    if (!originalSale || saving) return;
+    if (!originalSale || saving || !paymentMethod || paymentMethod === 'split') return;
 
     try {
       setSaving(true);
@@ -255,11 +292,9 @@ export const EditSalePage: React.FC = () => {
         subtotal: originalSale.subtotal,
         totalDiscount: originalSale.totalDiscount,
         payment: {
-          method: originalSale.payment.method as PaymentMethod,
+          method: paymentMethod,
           amount: originalSale.total,
-          bkashTransactionId: originalSale.payment.bkashTransactionId,
-          cashAmount: originalSale.payment.cashAmount,
-          cardAmount: originalSale.payment.cardAmount,
+          bkashTransactionId: paymentMethod === 'bkash' ? bkashTransactionId.trim() || undefined : undefined,
         },
         amendedFromId: originalSale.id,
       });
@@ -270,7 +305,7 @@ export const EditSalePage: React.FC = () => {
     } finally {
       setSaving(false);
     }
-  }, [originalSale, editedItems, createSale, navigate, saving, bundles, services]);
+  }, [originalSale, editedItems, createSale, navigate, saving, bundles, services, paymentMethod, bkashTransactionId]);
 
   if (loading) return <Message>{t.common.loading}</Message>;
   if (loadError) return <Message>{loadError}</Message>;
@@ -337,12 +372,47 @@ export const EditSalePage: React.FC = () => {
         <span>{t.createSale.total}</span>
         <span>{originalSale.totalFormatted}</span>
       </TotalRow>
+
+      <PayLabel>{t.createSale.paymentMethod}</PayLabel>
+      <PayGrid>
+        {([
+          ['cash', t.createSale.cash],
+          ['card', t.createSale.card],
+          ['bkash', t.createSale.bkash],
+          ['split', t.createSale.split],
+        ] as Array<[PaymentMethod, string]>).map(([method, label]) => {
+          const splitDisabled = method === 'split';
+          return (
+            <PayButton
+              key={method}
+              type="button"
+              $active={paymentMethod === method || (splitDisabled && originalSale.payment.method === 'split' && paymentMethod === null)}
+              $disabled={splitDisabled}
+              disabled={splitDisabled}
+              onClick={() => setPaymentMethod(method)}
+            >
+              {label}
+            </PayButton>
+          );
+        })}
+      </PayGrid>
+      {originalSale.payment.method === 'split' && (
+        <Note>{t.salesRecords.splitDisabled}</Note>
+      )}
+      {paymentMethod === 'bkash' && (
+        <Input
+          value={bkashTransactionId}
+          onChange={(e) => setBkashTransactionId(e.target.value)}
+          placeholder={t.createSale.bkashTransactionIdPlaceholder}
+        />
+      )}
+
       <Note>
         {t.salesRecords.amendNote} #{originalSale.invoiceNumber} {t.salesRecords.amendNoteEnd}
       </Note>
 
       <Footer>
-        <SaveButton onClick={handleSave} disabled={saving}>
+        <SaveButton onClick={handleSave} disabled={saving || !paymentMethod || paymentMethod === 'split'}>
           {saving ? 'সংরক্ষণ হচ্ছে...' : t.salesRecords.saveNewInvoice}
         </SaveButton>
         <BackButton onClick={() => navigate('/sales')}>{t.invoice.goBack}</BackButton>
