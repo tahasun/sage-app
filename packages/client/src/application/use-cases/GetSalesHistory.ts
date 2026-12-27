@@ -79,10 +79,11 @@ export class GetSalesHistoryUseCase {
     console.log('[UseCase] GetSalesHistory executing...', { date, rangeType });
 
     const { startDate, endDate } = this.getDateRange(date, rangeType);
-    const sales =
+    const sales = (
       rangeType === 'day'
         ? await this.salesRepository.getSalesByDate(date)
-        : await this.salesRepository.getSalesByDateRange(startDate, endDate);
+        : await this.salesRepository.getSalesByDateRange(startDate, endDate)
+    ).filter((sale) => sale.isActive());
 
     const totalAmount = sales.reduce((sum, sale) => sum + sale.getTotalAmount(), 0);
     const saleDTOs = SalesMapper.toSaleDTOList(sales);
