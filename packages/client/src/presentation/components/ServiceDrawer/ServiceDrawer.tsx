@@ -7,8 +7,9 @@ import { t } from '@i18n';
 import { theme } from '../../theme';
 
 const Container = styled.div`
-  min-height: 100vh;
-  padding: 24px 16px 120px;
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 24px 16px calc(120px + env(safe-area-inset-bottom));
 `;
 
 const Header = styled.button`
@@ -81,10 +82,12 @@ const DeleteButton = styled.button`
 
 const Footer = styled.div`
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  transform: translateX(-50%);
   width: min(100%, ${theme.phone});
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   background: ${theme.bg};
 `;

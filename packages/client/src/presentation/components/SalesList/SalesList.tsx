@@ -1,6 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { SaleDTO } from '@application/dto/SaleDTO';
+import { collectItemStylistNames } from '@domain/entities/Sale';
 import { theme } from '../../theme';
 
 interface SalesListProps {
@@ -33,6 +34,8 @@ const Row = styled.button`
 const Summary = styled.div`
   font-size: 15px;
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 `;
 
 const Amount = styled.div`
@@ -83,7 +86,9 @@ export const SalesList: React.FC<SalesListProps> = ({
   return (
     <>
       {sales.map((sale) => {
-        const stylist = sale.items.map((item) => item.stylistName).filter(Boolean)[0];
+        const stylist = Array.from(
+          new Set(sale.items.flatMap((item) => collectItemStylistNames(item)))
+        ).join(', ');
         const selected = selectedSaleId === sale.id;
         return (
           <Card key={sale.id} $selected={selected}>

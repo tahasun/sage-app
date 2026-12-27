@@ -29,6 +29,9 @@ const Dialog = styled.div`
   border-radius: 20px 20px 0 0;
   padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
   width: min(100%, ${theme.phone});
+  max-height: 80dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
 `;
 
 const Title = styled.h3`

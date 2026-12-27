@@ -7,6 +7,7 @@ import {
   dhakaMonthBounds,
   dhakaWeekday,
 } from '@infrastructure/time/dhaka';
+import { collectItemStylistNames } from '@domain/entities/Sale';
 import { SaleDTO } from '../dto/SaleDTO';
 import { SalesMapper } from '../mappers/SalesMapper';
 
@@ -251,10 +252,10 @@ export class GetSalesHistoryUseCase {
 
     sales.forEach(sale => {
       sale.items.forEach(item => {
-        if (item.stylistName) {
-          const current = stylistMap.get(item.stylistName) || 0;
-          stylistMap.set(item.stylistName, current + 1);
-        }
+        collectItemStylistNames(item).forEach((stylistName) => {
+          const current = stylistMap.get(stylistName) || 0;
+          stylistMap.set(stylistName, current + 1);
+        });
       });
     });
 

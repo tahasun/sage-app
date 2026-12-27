@@ -5,6 +5,12 @@ import { StaffDTO } from '@application/dto/StaffDTO';
 import { OfferDTO, AppliedDiscountDTO } from '@application/dto/OfferDTO';
 import { Price } from '@domain/value-objects/Price';
 
+export interface CartIncludedService {
+  serviceId: string;
+  nameBn: string;
+  stylist: StaffDTO | null;
+}
+
 export interface CartItem {
   id: string;
   type: 'service' | 'bundle';
@@ -13,7 +19,7 @@ export interface CartItem {
   price: number;
   priceFormatted: string;
   stylist: StaffDTO | null;
-  includedItems?: string[];
+  includedServices?: CartIncludedService[];
 }
 
 export type PaymentMethod = 'cash' | 'card' | 'bkash' | 'split';
@@ -43,7 +49,7 @@ interface UseCartResult {
   addBundle: (bundle: BundleDTO) => void;
   removeItem: (id: string) => void;
   clearCart: () => void;
-  setStylist: (itemId: string, stylist: StaffDTO) => void;
+  setStylist: (itemId: string, stylist: StaffDTO | null, includedServiceId?: string) => void;
   // Selection checks
   isServiceSelected: (serviceId: string) => boolean;
   isBundleSelected: (bundleId: string) => boolean;
@@ -58,7 +64,6 @@ interface UseCartResult {
   setBkashTransactionId: (transactionId: string) => void;
   setSplitAmounts: (cashAmount: number, cardAmount: number) => void;
   // Validation
-  allItemsHaveStylist: boolean;
   canCheckout: boolean;
   // For creating sale
   getItemsForSale: () => {
@@ -70,6 +75,13 @@ interface UseCartResult {
     stylistId: string;
     stylistName: string;
     includedItems?: string[];
+    includedServices?: {
+      serviceId: string;
+      name: string;
+      nameBn: string;
+      stylistId: string;
+      stylistName: string;
+    }[];
   }[];
   getDiscountsForSale: () => AppliedDiscountDTO[];
 }
@@ -192,7 +204,11 @@ export const useCart = (): UseCartResult => {
         price: bundle.price,
         priceFormatted: bundle.priceFormatted,
         stylist: null,
-        includedItems: bundle.includedServices.map((s) => s.titleBn),
+        includedServices: bundle.includedServices.map((service) => ({
+          serviceId: service.id,
+          nameBn: service.titleBn,
+          stylist: null,
+        })),
       };
 
       return [...prev, newItem];
@@ -211,9 +227,20 @@ export const useCart = (): UseCartResult => {
     setPayment({ method: 'cash', amount: 0 });
   }, []);
 
-  const setStylist = useCallback((itemId: string, stylist: StaffDTO) => {
+  const setStylist = useCallback((itemId: string, stylist: StaffDTO | null, includedServiceId?: string) => {
     setItems((prev) =>
-      prev.map((item) => (item.id === itemId ? { ...item, stylist } : item))
+      prev.map((item) => {
+        if (item.id !== itemId) return item;
+        if (includedServiceId && item.includedServices) {
+          return {
+            ...item,
+            includedServices: item.includedServices.map((service) =>
+              service.serviceId === includedServiceId ? { ...service, stylist } : service
+            ),
+          };
+        }
+        return { ...item, stylist };
+      })
     );
   }, []);
 
@@ -289,19 +316,13 @@ export const useCart = (): UseCartResult => {
     setPayment((prev) => ({ ...prev, bkashTransactionId: transactionId }));
   }, []);
 
-  // Validation
-  const allItemsHaveStylist = useMemo(
-    () => items.length > 0 && items.every((item) => item.stylist !== null),
-    [items]
-  );
-
   const canCheckout = useMemo(() => {
-    if (items.length === 0 || !allItemsHaveStylist) return false;
+    if (items.length === 0) return false;
     if (payment.method === 'split') {
       return (payment.cashAmount ?? 0) + (payment.cardAmount ?? 0) === total;
     }
     return true;
-  }, [items.length, allItemsHaveStylist, payment, total]);
+  }, [items.length, payment, total]);
 
   const getItemsForSale = useCallback(() => {
     return items.map((item) => ({
@@ -312,7 +333,14 @@ export const useCart = (): UseCartResult => {
       price: item.price,
       stylistId: item.stylist?.id || '',
       stylistName: item.stylist?.nameBn || '',
-      includedItems: item.includedItems,
+      includedItems: item.includedServices?.map((service) => service.nameBn),
+      includedServices: item.includedServices?.map((service) => ({
+        serviceId: service.serviceId,
+        name: service.nameBn,
+        nameBn: service.nameBn,
+        stylistId: service.stylist?.id || '',
+        stylistName: service.stylist?.nameBn || '',
+      })),
     }));
   }, [items]);
 
@@ -345,7 +373,6 @@ export const useCart = (): UseCartResult => {
     setPaymentMethod,
     setBkashTransactionId,
     setSplitAmounts,
-    allItemsHaveStylist,
     canCheckout,
     getItemsForSale,
     getDiscountsForSale,

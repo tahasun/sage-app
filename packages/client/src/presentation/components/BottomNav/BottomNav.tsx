@@ -5,14 +5,17 @@ import { theme } from '../../theme';
 
 const Bar = styled.nav`
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  transform: translateX(-50%);
   width: min(100%, ${theme.phone});
+  margin: 0 auto;
+  box-sizing: border-box;
+  height: calc(${theme.navHeight} + env(safe-area-inset-bottom));
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  gap: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
   background: ${theme.bg};
   z-index: 40;
 
@@ -25,12 +28,15 @@ const Item = styled(NavLink)<{ $active: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  border-radius: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 0;
   border: 1px solid ${(p) => (p.$active ? theme.dark : theme.line)};
   background: ${(p) => (p.$active ? theme.dark : theme.card)};
   color: ${(p) => (p.$active ? '#fff' : theme.ink)};
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
 `;
 

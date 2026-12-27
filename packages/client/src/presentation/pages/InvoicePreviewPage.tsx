@@ -9,9 +9,9 @@ import { theme } from '../theme';
 import { toUserError } from '../errors';
 
 const PageContainer = styled.div`
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: ${theme.bg};
-  padding: 24px 16px 120px;
+  padding: 24px 16px calc(120px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`
@@ -22,10 +22,12 @@ const Title = styled.h1`
 
 const ActionsSection = styled.div`
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  transform: translateX(-50%);
   width: min(100%, ${theme.phone});
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   background: ${theme.bg};
 `;
@@ -36,7 +38,6 @@ const ActionButton = styled.button<{ $primary?: boolean }>`
   border-radius: 14px;
   font-size: 16px;
   font-weight: 700;
-  margin-bottom: 8px;
 
   ${(props) =>
     props.$primary
@@ -73,7 +74,7 @@ const LoadingMessage = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100vh;
+  height: 100dvh;
   font-size: 16px;
   color: ${theme.muted};
 `;
@@ -83,7 +84,7 @@ export const InvoicePreviewPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const di = useDI();
-  const [customerInvoice, setCustomerInvoice] = useState<InvoiceDTO | null>(null);
+  const [invoice, setInvoice] = useState<InvoiceDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -101,10 +102,10 @@ export const InvoicePreviewPage: React.FC = () => {
         const saleDTO = await useCase.getSaleById(id);
 
         if (saleDTO) {
-          const customerCopy: InvoiceDTO = {
-            copyType: 'customer',
-            copyLabel: t.invoice.customerCopy,
-            copyNumber: '1/2',
+          setInvoice({
+            copyType: 'owner',
+            copyLabel: t.invoice.ownerCopy,
+            copyNumber: '',
             salonName: t.salon.name,
             salonAddress: t.salon.address,
             invoiceNumber: saleDTO.invoiceNumber,
@@ -118,9 +119,7 @@ export const InvoicePreviewPage: React.FC = () => {
             totalDiscountFormatted: saleDTO.totalDiscountFormatted,
             total: saleDTO.total,
             totalFormatted: saleDTO.totalFormatted,
-          };
-
-          setCustomerInvoice(customerCopy);
+          });
         }
       } catch (err) {
         setLoadError(toUserError(err, t.errors.invoiceLoadFailed));
@@ -148,7 +147,7 @@ export const InvoicePreviewPage: React.FC = () => {
     return <LoadingMessage>{loadError}</LoadingMessage>;
   }
 
-  if (!customerInvoice) {
+  if (!invoice) {
     return <LoadingMessage>{t.errors.invoiceNotFound}</LoadingMessage>;
   }
 
@@ -160,7 +159,7 @@ export const InvoicePreviewPage: React.FC = () => {
         {isAmended && (
           <>
             <InvoiceBadge>
-              {t.invoice.invoiceNumber} #{customerInvoice.invoiceNumber} ({t.invoice.newInvoice})
+              {t.invoice.invoiceNumber} #{invoice.invoiceNumber} ({t.invoice.newInvoice})
             </InvoiceBadge>
             {amendedFromInvoice && (
               <ReplacedNote>
@@ -173,13 +172,13 @@ export const InvoicePreviewPage: React.FC = () => {
         {isReprint && (
           <>
             <InvoiceBadge>
-              {t.invoice.invoiceNumber} #{customerInvoice.invoiceNumber} ({t.invoice.originalInvoice})
+              {t.invoice.invoiceNumber} #{invoice.invoiceNumber} ({t.invoice.originalInvoice})
             </InvoiceBadge>
             <ReplacedNote>{t.invoice.reprintOnly}</ReplacedNote>
           </>
         )}
 
-        <InvoicePreview invoice={customerInvoice} compact />
+        <InvoicePreview invoice={invoice} compact />
       </PageContainer>
 
       <ActionsSection>
