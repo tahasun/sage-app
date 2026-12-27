@@ -266,13 +266,13 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
           return (
             <ItemRow key={item.id}>
               <div>
-                <ItemName>{item.nameBn}</ItemName>
+                <ItemName>{item.name || item.nameBn}</ItemName>
                 {includedServices.length > 0 && (
                   <Included>
                     {t.invoice.included}:{' '}
                     {includedServices
                       .map((service) =>
-                        service.stylistName ? `${service.nameBn} — ${service.stylistName}` : service.nameBn
+                        service.stylistName ? `${service.name || service.nameBn} — ${service.stylistName}` : (service.name || service.nameBn)
                       )
                       .join(', ')}
                   </Included>
@@ -339,12 +339,12 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
               <TableRow key={item.id}>
                 <TableCell $align="center">{index + 1}</TableCell>
                 <TableCell>
-                  {item.nameBn}
+                  {item.name || item.nameBn}
                   {includedServices.length > 0 && (
                     <IncludedItems>
                       {includedServices
                         .map((service) =>
-                          service.stylistName ? `${service.nameBn} — ${service.stylistName}` : service.nameBn
+                          service.stylistName ? `${service.name || service.nameBn} — ${service.stylistName}` : (service.name || service.nameBn)
                         )
                         .join(', ')}
                     </IncludedItems>

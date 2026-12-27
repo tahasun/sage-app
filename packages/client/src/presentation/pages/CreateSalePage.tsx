@@ -86,7 +86,11 @@ export const CreateSalePage: React.FC = () => {
 
   const filteredServices = useMemo(() => {
     const sections = CATEGORY_SECTIONS[activeCategory];
-    return services.filter((service) => sections.includes(service.section));
+    return services.filter(
+      (service) =>
+        sections.includes(service.section) &&
+        !(service.priceType === 'fixed' && service.price === 0)
+    );
   }, [services, activeCategory]);
 
   const cart = useCart();

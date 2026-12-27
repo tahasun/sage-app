@@ -155,7 +155,7 @@ export const EditSalePage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { getSaleById, createSale } = useSales();
-  const { staff } = useCatalog();
+  const { staff, services, bundles } = useCatalog();
 
   const [originalSale, setOriginalSale] = useState<SaleDTO | null>(null);
   const [editedItems, setEditedItems] = useState<EditableItem[]>([]);
@@ -235,13 +235,21 @@ export const EditSalePage: React.FC = () => {
         items: editedItems.map((item) => ({
           type: item.type,
           referenceId: item.referenceId,
-          name: item.name,
+          name:
+            (item.type === 'bundle'
+              ? bundles.find((bundle) => bundle.id === item.referenceId)?.name
+              : services.find((service) => service.id === item.referenceId)?.title) || item.name,
           nameBn: item.nameBn,
           price: item.price,
           stylistId: item.editedIncludedServices.length > 0 ? '' : item.editedStylistId,
           stylistName: item.editedIncludedServices.length > 0 ? '' : item.editedStylistName,
-          includedItems: item.editedIncludedServices.map((service) => service.nameBn),
-          includedServices: item.editedIncludedServices,
+          includedItems: item.editedIncludedServices.map(
+            (service) => services.find((entry) => entry.id === service.serviceId)?.title || service.name || service.nameBn
+          ),
+          includedServices: item.editedIncludedServices.map((service) => ({
+            ...service,
+            name: services.find((entry) => entry.id === service.serviceId)?.title || service.name,
+          })),
         })),
         discounts: originalSale.discounts,
         subtotal: originalSale.subtotal,
@@ -262,7 +270,7 @@ export const EditSalePage: React.FC = () => {
     } finally {
       setSaving(false);
     }
-  }, [originalSale, editedItems, createSale, navigate, saving]);
+  }, [originalSale, editedItems, createSale, navigate, saving, bundles, services]);
 
   if (loading) return <Message>{t.common.loading}</Message>;
   if (loadError) return <Message>{loadError}</Message>;
@@ -280,7 +288,11 @@ export const EditSalePage: React.FC = () => {
       {editedItems.map((item) => (
         <ItemCard key={item.id}>
           <ItemHeader>
-            <ItemName>{item.nameBn}</ItemName>
+            <ItemName>
+              {(item.type === 'bundle'
+                ? bundles.find((bundle) => bundle.id === item.referenceId)?.name
+                : services.find((service) => service.id === item.referenceId)?.title) || item.name || item.nameBn}
+            </ItemName>
             <strong>{item.priceFormatted}</strong>
           </ItemHeader>
           {item.editedIncludedServices.length > 0 ? (
@@ -288,7 +300,9 @@ export const EditSalePage: React.FC = () => {
               const serviceKey = service.serviceId || service.nameBn || String(index);
               return (
                 <IncludedServiceBlock key={`${item.id}-${serviceKey}-${index}`}>
-                  <IncludedServiceName>{service.nameBn}</IncludedServiceName>
+                  <IncludedServiceName>
+                    {services.find((entry) => entry.id === service.serviceId)?.title || service.name || service.nameBn}
+                  </IncludedServiceName>
                   <StylistSelect
                     value={service.stylistId}
                     onChange={(e) => handleStylistChange(item.id, e.target.value, serviceKey)}

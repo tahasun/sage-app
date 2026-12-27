@@ -363,13 +363,13 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
         {items.map((item) => (
           <ItemCard key={item.id}>
             <ItemHeader>
-              <ItemName>{item.nameBn}</ItemName>
+              <ItemName>{item.name}</ItemName>
               <ItemPrice>{item.priceFormatted}</ItemPrice>
             </ItemHeader>
             {item.type === 'bundle' && item.includedServices && item.includedServices.length > 0 ? (
               item.includedServices.map((service) => (
                 <IncludedServiceRow key={service.serviceId}>
-                  <IncludedServiceName>{service.nameBn}</IncludedServiceName>
+                  <IncludedServiceName>{service.name}</IncludedServiceName>
                   <StylistButton onClick={() => openPicker(item, service)}>
                     {service.stylist
                       ? `${t.createSale.stylist}: ${service.stylist.nameBn} ✓`
@@ -524,7 +524,7 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
         <PickerOverlay onClick={closePicker}>
           <PickerCard onClick={(e) => e.stopPropagation()}>
             <PickerTitle>
-              {(pickerIncludedService?.nameBn || pickerItem.nameBn)} — {t.createSale.stylist}
+              {(pickerIncludedService?.name || pickerItem.name)} — {t.createSale.stylist}
             </PickerTitle>
             <StaffButton
               $active={pendingStylist === null}

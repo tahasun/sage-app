@@ -316,7 +316,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
         </ModalHeader>
 
         <ModalBody>
-        <ServiceName>{serviceNameBn}</ServiceName>
+        <ServiceName>{serviceName}</ServiceName>
         <Prompt>{variants.promptBn}</Prompt>
 
         {isLength ? (
@@ -329,7 +329,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 <StepperLabel>
                   {HAIR_LENGTH_LABELS[selectedOption.key as HairLengthKey]?.short || selectedIndex + 1}
                 </StepperLabel>
-                <StepperSubLabel>{selectedOption.labelBn}</StepperSubLabel>
+                <StepperSubLabel>{selectedOption.label}</StepperSubLabel>
               </StepperValue>
               <StepperButton onClick={handleNext} disabled={selectedIndex === variants.options.length - 1}>
                 +
@@ -346,7 +346,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                   <TileNumber $active={selectedIndex === index}>
                     {HAIR_LENGTH_LABELS[option.key as HairLengthKey]?.short || index + 1}
                   </TileNumber>
-                  <TileLabel>{option.labelBn}</TileLabel>
+                  <TileLabel>{option.label}</TileLabel>
                   <TilePrice $active={selectedIndex === index}>{formatPrice(option.price)}</TilePrice>
                 </LengthTile>
               ))}
@@ -360,7 +360,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
                 $active={selectedIndex === index}
                 onClick={() => setSelectedIndex(index)}
               >
-                <ChipLabel $active={selectedIndex === index}>{option.labelBn}</ChipLabel>
+                <ChipLabel $active={selectedIndex === index}>{option.label}</ChipLabel>
                 <ChipPrice $active={selectedIndex === index}>{formatPrice(option.price)}</ChipPrice>
               </DurationChip>
             ))}

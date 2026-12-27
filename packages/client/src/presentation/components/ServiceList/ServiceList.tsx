@@ -55,7 +55,7 @@ export const ServiceList: React.FC<ServiceListProps> = ({ services, onSelectServ
       {services.map((service) => (
         <Card key={service.id} onClick={() => onSelectService(service)}>
           <div>
-            <Name>{service.titleBn}</Name>
+            <Name>{service.title}</Name>
             <Category>{t.categories[sectionToCategory(service.section)]}</Category>
           </div>
           <Price>

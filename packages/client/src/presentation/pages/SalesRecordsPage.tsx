@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@i18n';
 import { useSales } from '../hooks/useSales';
+import { useCatalog } from '../hooks/useCatalog';
 import { DateRangeType } from '../components/DateStepper';
 import { SalesList } from '../components/SalesList';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -141,7 +142,6 @@ export const SalesRecordsPage: React.FC = () => {
     totalAmountFormatted,
     dailySummaries,
     weeklySummaries,
-    serviceBreakdown,
     stylistBreakdown,
     paymentBreakdown,
     fetchSales,
@@ -150,6 +150,30 @@ export const SalesRecordsPage: React.FC = () => {
     selectSale,
     error,
   } = useSales();
+  const { services, bundles } = useCatalog();
+  const displaySales = sales.map((sale) => {
+    const items = sale.items.map((item) => ({
+      ...item,
+      name:
+        (item.type === 'bundle'
+          ? bundles.find((bundle) => bundle.id === item.referenceId)?.name
+          : services.find((service) => service.id === item.referenceId)?.title) || item.name,
+    }));
+    return {
+      ...sale,
+      items,
+      summary: items.map((item) => item.name || item.nameBn).join(', '),
+    };
+  });
+  const displayServiceBreakdown = displaySales
+    .flatMap((sale) => sale.items.map((item) => item.name || item.nameBn))
+    .reduce<Array<{ serviceName: string; count: number }>>((rows, serviceName) => {
+      const existing = rows.find((row) => row.serviceName === serviceName);
+      if (existing) existing.count += 1;
+      else rows.push({ serviceName, count: 1 });
+      return rows;
+    }, [])
+    .sort((a, b) => b.count - a.count);
   const [date, setDate] = useState(new Date());
   const [rangeType, setRangeType] = useState<DateRangeType>('day');
   const [showCancelDialog, setShowCancelDialog] = useState(false);
@@ -235,7 +259,7 @@ export const SalesRecordsPage: React.FC = () => {
             নগদ {paymentBreakdown.cashFormatted} · কার্ড {paymentBreakdown.cardFormatted} · বিকাশ {paymentBreakdown.bkashFormatted}
           </PaySummary>
           <SalesList
-            sales={sales}
+            sales={displaySales}
             selectedSaleId={selectedSale?.id || null}
             onSelectSale={selectSale}
             onEditSale={(sale: SaleDTO) => navigate(`/edit/${sale.id}`)}
@@ -291,10 +315,10 @@ export const SalesRecordsPage: React.FC = () => {
             <BreakdownRow><span>{t.createSale.bkash}</span><span>{paymentBreakdown.bkashFormatted}</span></BreakdownRow>
           </Breakdown>
 
-          {serviceBreakdown.length > 0 && (
+          {displayServiceBreakdown.length > 0 && (
             <Breakdown>
               <BreakdownTitle>সেবা অনুযায়ী</BreakdownTitle>
-              {serviceBreakdown.slice(0, 6).map((item) => (
+              {displayServiceBreakdown.slice(0, 6).map((item) => (
                 <BreakdownRow key={item.serviceName}>
                   <span>{item.serviceName}</span>
                   <span>{toBangla(item.count)}</span>

@@ -230,7 +230,7 @@ export const PriceConfirmModal: React.FC<PriceConfirmModalProps> = ({
           <CloseButton onClick={onCancel}>&times;</CloseButton>
         </ModalHeader>
 
-        <ServiceName>{serviceNameBn}</ServiceName>
+        <ServiceName>{serviceName}</ServiceName>
         <PriceRange>{formatPriceRange()}</PriceRange>
 
         <PriceInputWrapper>

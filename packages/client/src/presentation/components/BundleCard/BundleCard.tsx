@@ -56,8 +56,8 @@ export const BundleCard: React.FC<BundleCardProps> = ({ bundle, isSelected, onSe
   return (
     <Card type="button" $isSelected={isSelected} onClick={onSelect}>
       <div>
-        <Title>{bundle.nameBn}</Title>
-        <Description>{bundle.descriptionBn || bundle.includedServices.map((s) => s.titleBn).join(', ')}</Description>
+        <Title>{bundle.name}</Title>
+        <Description>{bundle.description || bundle.includedServices.map((s) => s.title).join(', ')}</Description>
       </div>
       <PriceCol>
         <Price>{bundle.priceFormatted}</Price>

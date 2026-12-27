@@ -37,7 +37,7 @@ const Price = styled.span`
 export const ServiceTile: React.FC<ServiceTileProps> = ({ service, isSelected, onSelect }) => {
   return (
     <Tile type="button" $isSelected={isSelected} onClick={onSelect}>
-      <Title>{service.titleBn}</Title>
+      <Title>{service.title}</Title>
       <Price>
         {service.isStartingFrom ? `${service.displayPriceFormatted}+` : service.displayPriceFormatted}
       </Price>

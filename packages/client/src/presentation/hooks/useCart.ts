@@ -7,6 +7,7 @@ import { Price } from '@domain/value-objects/Price';
 
 export interface CartIncludedService {
   serviceId: string;
+  name: string;
   nameBn: string;
   stylist: StaffDTO | null;
 }
@@ -15,6 +16,7 @@ export interface CartItem {
   id: string;
   type: 'service' | 'bundle';
   referenceId: string;
+  name: string;
   nameBn: string;
   price: number;
   priceFormatted: string;
@@ -180,6 +182,7 @@ export const useCart = (): UseCartResult => {
         id: `srv-${service.id}`,
         type: 'service',
         referenceId: service.id,
+        name: service.title,
         nameBn: service.titleBn,
         price: service.displayPrice,
         priceFormatted: service.displayPriceFormatted,
@@ -200,12 +203,14 @@ export const useCart = (): UseCartResult => {
         id: `bnd-${bundle.id}`,
         type: 'bundle',
         referenceId: bundle.id,
+        name: bundle.name,
         nameBn: bundle.nameBn,
         price: bundle.price,
         priceFormatted: bundle.priceFormatted,
         stylist: null,
         includedServices: bundle.includedServices.map((service) => ({
           serviceId: service.id,
+          name: service.title,
           nameBn: service.titleBn,
           stylist: null,
         })),
@@ -328,15 +333,15 @@ export const useCart = (): UseCartResult => {
     return items.map((item) => ({
       type: item.type,
       referenceId: item.referenceId,
-      name: item.nameBn,
+      name: item.name,
       nameBn: item.nameBn,
       price: item.price,
       stylistId: item.stylist?.id || '',
       stylistName: item.stylist?.nameBn || '',
-      includedItems: item.includedServices?.map((service) => service.nameBn),
+      includedItems: item.includedServices?.map((service) => service.name),
       includedServices: item.includedServices?.map((service) => ({
         serviceId: service.serviceId,
-        name: service.nameBn,
+        name: service.name,
         nameBn: service.nameBn,
         stylistId: service.stylist?.id || '',
         stylistName: service.stylist?.nameBn || '',

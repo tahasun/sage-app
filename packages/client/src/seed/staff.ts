@@ -4,38 +4,38 @@ import { StaffProps } from '../domain/entities/Staff';
 export const seedStaff: StaffProps[] = [
   {
     id: 'staff-001',
-    name: 'Riya',
-    nameBn: 'রিয়া',
+    name: 'Ishita',
+    nameBn: 'ইশিতা',
     isActive: true,
   },
   {
     id: 'staff-002',
-    name: 'Sathi',
-    nameBn: 'সাথী',
+    name: 'Jessi',
+    nameBn: 'জেসি',
     isActive: true,
   },
   {
     id: 'staff-003',
-    name: 'Nasrin',
-    nameBn: 'নাসরিন',
+    name: 'Balvia',
+    nameBn: 'বালভিয়া',
     isActive: true,
   },
   {
     id: 'staff-004',
+    name: 'Falguni',
+    nameBn: 'ফাল্গুনী',
+    isActive: true,
+  },
+  {
+    id: 'staff-005',
     name: 'Moon',
     nameBn: 'মুন',
     isActive: true,
   },
   {
-    id: 'staff-005',
-    name: 'Eisita',
-    nameBn: 'ইসিতা',
-    isActive: true,
-  },
-  {
     id: 'staff-006',
-    name: 'Baby',
-    nameBn: 'বেবী',
+    name: 'Maria',
+    nameBn: 'মারিয়া',
     isActive: true,
   },
 ];

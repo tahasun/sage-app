@@ -149,6 +149,14 @@ export const seedServices: ServiceProps[] = [
     priceType: 'fixed',
     price: 8000,
   },
+  {
+    id: 'srv-fac-013',
+    title: 'Fruit Facial or Skin Brightening Facial',
+    titleBn: 'ফ্রুট ফেসিয়াল অথবা স্কিন ব্রাইটেনিং ফেসিয়াল',
+    section: 'facials',
+    priceType: 'fixed',
+    price: 0,
+  },
 
   // ==========================================================================
   // MANICURE & PEDICURE - Manicure
@@ -566,6 +574,30 @@ export const seedServices: ServiceProps[] = [
   },
 
   // ==========================================================================
+  // BODY MASSAGE - Neck
+  // ==========================================================================
+  {
+    id: 'srv-mas-005',
+    title: 'Neck Massage',
+    titleBn: 'নেক ম্যাসাজ',
+    section: 'body-massage',
+    priceType: 'fixed',
+    price: 0,
+  },
+
+  // ==========================================================================
+  // BODY MASSAGE - Shoulder
+  // ==========================================================================
+  {
+    id: 'srv-mas-006',
+    title: 'Shoulder Massage',
+    titleBn: 'শোল্ডার ম্যাসাজ',
+    section: 'body-massage',
+    priceType: 'fixed',
+    price: 0,
+  },
+
+  // ==========================================================================
   // HAIR SPA & TREATMENTS
   // ==========================================================================
   {
@@ -616,6 +648,22 @@ export const seedServices: ServiceProps[] = [
     priceType: 'fixed',
     price: 2200,
   },
+  {
+    id: 'srv-hsp-007',
+    title: 'Shampoo',
+    titleBn: 'শ্যাম্পু',
+    section: 'hair-spa',
+    priceType: 'fixed',
+    price: 0,
+  },
+  {
+    id: 'srv-hsp-008',
+    title: 'Conditioner',
+    titleBn: 'কন্ডিশনার',
+    section: 'hair-spa',
+    priceType: 'fixed',
+    price: 0,
+  },
 
   // ==========================================================================
   // HAIR SMOOTHENING - Keratin
@@ -650,7 +698,7 @@ export const seedServices: ServiceProps[] = [
     titleBn: 'রিবন্ডিং',
     section: 'hair-smoothening',
     priceType: 'variant',
-    variants: createLengthVariants([6000, 7000, 8500, 9500, 10500, 12000, 13500, 14500, 15500]),
+    variants: createLengthVariants([6000, 7000, 8500, 9500, 10500, 11500, 13500, 14500, 15500]),
   },
 
   // ==========================================================================
@@ -1082,50 +1130,54 @@ export const seedServices: ServiceProps[] = [
 export const seedBundles: BundleProps[] = [
   {
     id: 'bnd-001',
-    name: 'Cut + Color Bundle',
-    nameBn: 'কাট + কালার বান্ডেল',
-    description: 'Hair cut and color together',
-    descriptionBn: 'হেয়ার কাট ও কালার একসাথে',
-    includedServiceIds: ['srv-hct-006', 'srv-hcl-001'],
+    name: 'Package 1',
+    nameBn: 'প্যাকেজ ১',
+    description: 'Herbal Facial, Neck massage, Hot oil hair massage, Shoulder massage, Shampoo, Conditioner, Straight Blow dry',
+    descriptionBn: 'হার্বাল ফেসিয়াল, নেক ম্যাসাজ, হট অয়েল হেয়ার ম্যাসাজ, শোল্ডার ম্যাসাজ, শ্যাম্পু, কন্ডিশনার, স্ট্রেইট ব্লো ড্রাই',
+    includedServiceIds: [
+      'srv-fac-003',
+      'srv-mas-005',
+      'srv-hsp-001',
+      'srv-mas-006',
+      'srv-hsp-007',
+      'srv-hsp-008',
+      'srv-hst-001',
+    ],
     priceSchedule: {
-      price: 2000,
+      price: 1500,
       originalPrice: 2500,
     },
   },
   {
     id: 'bnd-002',
-    name: 'Bridal Package',
-    nameBn: 'ব্রাইডাল প্যাকেজ',
-    description: 'Complete bridal makeover with hair and saree',
-    descriptionBn: 'সম্পূর্ণ ব্রাইডাল মেকওভার সাথে হেয়ার ও শাড়ি',
-    includedServiceIds: ['srv-brd-001', 'srv-brx-001', 'srv-brx-003'],
+    name: 'Package 2',
+    nameBn: 'প্যাকেজ ২',
+    description: 'Regular Manicure, Regular Pedicure, Fruit Facial or Skin Brightening Facial',
+    descriptionBn: 'রেগুলার ম্যানিকিউর, রেগুলার পেডিকিউর, ফ্রুট ফেসিয়াল অথবা স্কিন ব্রাইটেনিং ফেসিয়াল',
+    includedServiceIds: ['srv-mp-001', 'srv-mp-005', 'srv-fac-013'],
     priceSchedule: {
-      price: 8500,
-      originalPrice: 9500,
+      price: 2000,
+      originalPrice: 4000,
     },
   },
   {
     id: 'bnd-003',
-    name: 'Spa Day Package',
-    nameBn: 'স্পা ডে প্যাকেজ',
-    description: 'Facial, manicure, pedicure',
-    descriptionBn: 'ফেসিয়াল, ম্যানিকিউর, পেডিকিউর',
-    includedServiceIds: ['srv-fac-003', 'srv-mp-001', 'srv-mp-005'],
+    name: 'Package 3',
+    nameBn: 'প্যাকেজ ৩',
+    description: 'Hair fall treatment, Shampoo, Conditioner, Straight Blowdry, Regular Manicure, Regular Pedicure, Under arm wax',
+    descriptionBn: 'হেয়ারফল ট্রিটমেন্ট, শ্যাম্পু, কন্ডিশনার, স্ট্রেইট ব্লো ড্রাই, রেগুলার ম্যানিকিউর, রেগুলার পেডিকিউর, আন্ডারআর্ম ওয়াক্স',
+    includedServiceIds: [
+      'srv-hsp-005',
+      'srv-hsp-007',
+      'srv-hsp-008',
+      'srv-hst-001',
+      'srv-mp-001',
+      'srv-mp-005',
+      'srv-wax-004',
+    ],
     priceSchedule: {
       price: 2500,
-      originalPrice: 3100,
-    },
-  },
-  {
-    id: 'bnd-004',
-    name: 'Party Ready Package',
-    nameBn: 'পার্টি রেডি প্যাকেজ',
-    description: 'Party makeup with hair and saree setting',
-    descriptionBn: 'পার্টি মেকআপ সাথে হেয়ার ও শাড়ি সেটিং',
-    includedServiceIds: ['srv-mup-002'],
-    priceSchedule: {
-      price: 4500,
-      originalPrice: 4500,
+      originalPrice: 4200,
     },
   },
 ];

@@ -226,7 +226,7 @@ export const PackageDrawer: React.FC<PackageDrawerProps> = ({
           <ChipGrid>
             {selectedServices.map((service) => (
               <Chip key={service.id}>
-                {service.titleBn}
+                {service.title}
                 <RemoveButton type="button" onClick={() => handleRemoveService(service.id)}>
                   ×
                 </RemoveButton>
