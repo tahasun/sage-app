@@ -5,6 +5,14 @@ export type SaleItemType = 'service' | 'bundle';
 export type PaymentMethod = 'cash' | 'card' | 'bkash' | 'split';
 export type SaleStatus = 'active' | 'amended' | 'cancelled';
 
+export interface SaleIncludedService {
+  serviceId: string;
+  name: string;
+  nameBn: string;
+  stylistId: string;
+  stylistName: string;
+}
+
 export interface SaleItem {
   id: string;
   type: SaleItemType;
@@ -14,7 +22,64 @@ export interface SaleItem {
   price: number; // Snapshot of price at time of sale
   stylistId: string;
   stylistName: string;
-  includedItems?: string[]; // For bundles, list of included service names
+  includedItems?: string[]; // Legacy bundle snapshot of included service names
+  includedServices?: SaleIncludedService[];
+}
+
+export function resolveIncludedServices(item: {
+  includedServices?: SaleIncludedService[];
+  includedItems?: unknown;
+}): SaleIncludedService[] {
+  if (Array.isArray(item.includedServices) && item.includedServices.length > 0) {
+    return item.includedServices.map((service) => ({
+      serviceId: service.serviceId || '',
+      name: service.name || service.nameBn || '',
+      nameBn: service.nameBn || service.name || '',
+      stylistId: service.stylistId || '',
+      stylistName: service.stylistName || '',
+    }));
+  }
+
+  if (!Array.isArray(item.includedItems) || item.includedItems.length === 0) {
+    return [];
+  }
+
+  return item.includedItems.map((entry) => {
+    if (typeof entry === 'string') {
+      return {
+        serviceId: '',
+        name: entry,
+        nameBn: entry,
+        stylistId: '',
+        stylistName: '',
+      };
+    }
+
+    const service = entry as Partial<SaleIncludedService>;
+    return {
+      serviceId: service.serviceId || '',
+      name: service.name || service.nameBn || '',
+      nameBn: service.nameBn || service.name || '',
+      stylistId: service.stylistId || '',
+      stylistName: service.stylistName || '',
+    };
+  });
+}
+
+export function collectItemStylistNames(item: {
+  stylistName?: string;
+  includedServices?: SaleIncludedService[];
+  includedItems?: unknown;
+}): string[] {
+  const includedNames = resolveIncludedServices(item)
+    .map((service) => service.stylistName)
+    .filter(Boolean);
+
+  if (includedNames.length > 0) {
+    return includedNames;
+  }
+
+  return item.stylistName ? [item.stylistName] : [];
 }
 
 export interface SaleDiscount {

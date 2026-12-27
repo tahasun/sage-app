@@ -13,7 +13,7 @@ import { theme } from '../../theme';
 import { ErrorBanner } from '../ErrorBanner/ErrorBanner';
 
 const Page = styled.div`
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 48px 20px 32px;
   display: flex;
   flex-direction: column;

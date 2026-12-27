@@ -19,7 +19,7 @@ import { theme } from '../theme';
 import { toUserError } from '../errors';
 
 const Page = styled.div`
-  padding: 24px 16px 160px;
+  padding: 24px 16px calc(160px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`
@@ -211,7 +211,6 @@ export const CreateSalePage: React.FC = () => {
           customDiscount={cart.customDiscount}
           onSetCustomDiscount={cart.setCustomDiscount}
           payment={cart.payment}
-          allItemsHaveStylist={cart.allItemsHaveStylist}
           canCheckout={cart.canCheckout}
           onRemoveItem={cart.removeItem}
           onSetStylist={cart.setStylist}

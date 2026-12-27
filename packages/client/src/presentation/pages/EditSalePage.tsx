@@ -4,16 +4,16 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { t } from '@i18n';
 import { useSales } from '../hooks/useSales';
 import { useCatalog } from '../hooks/useCatalog';
-import { SaleDTO, SaleItemDTO } from '@application/dto/SaleDTO';
-import { PaymentMethod } from '@domain/entities/Sale';
+import { SaleDTO, SaleItemDTO, SaleIncludedServiceDTO } from '@application/dto/SaleDTO';
+import { PaymentMethod, resolveIncludedServices } from '@domain/entities/Sale';
 import { theme } from '../theme';
 import { ErrorBanner } from '../components/ErrorBanner/ErrorBanner';
 import { toUserError } from '../errors';
 
 const Page = styled.div`
-  min-height: 100vh;
+  min-height: 100dvh;
   background: ${theme.bg};
-  padding: 24px 16px 160px;
+  padding: 24px 16px calc(180px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`
@@ -69,6 +69,16 @@ const StylistSelect = styled.select`
   background: ${theme.card};
 `;
 
+const IncludedServiceBlock = styled.div`
+  margin-top: 10px;
+`;
+
+const IncludedServiceName = styled.div`
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+`;
+
 const TotalRow = styled.div`
   display: flex;
   justify-content: space-between;
@@ -79,10 +89,13 @@ const TotalRow = styled.div`
 
 const Footer = styled.div`
   position: fixed;
-  left: 50%;
-  bottom: calc(${theme.navHeight} + 8px);
-  transform: translateX(-50%);
-  width: min(calc(100% - 24px), calc(${theme.phone} - 24px));
+  left: 12px;
+  right: 12px;
+  bottom: calc(${theme.navHeight} + 8px + env(safe-area-inset-bottom));
+  width: auto;
+  max-width: calc(${theme.phone} - 24px);
+  margin: 0 auto;
+  box-sizing: border-box;
 `;
 
 const SaveButton = styled.button`
@@ -119,6 +132,23 @@ const Message = styled.div`
 interface EditableItem extends SaleItemDTO {
   editedStylistId: string;
   editedStylistName: string;
+  editedIncludedServices: SaleIncludedServiceDTO[];
+}
+
+function hydrateIncludedServices(item: SaleItemDTO): SaleIncludedServiceDTO[] {
+  const included = resolveIncludedServices(item);
+  if (included.length === 0) return [];
+
+  const hasAssignedStylist = included.some((service) => service.stylistId || service.stylistName);
+  if (!hasAssignedStylist && (item.stylistId || item.stylistName)) {
+    return included.map((service) => ({
+      ...service,
+      stylistId: item.stylistId,
+      stylistName: item.stylistName,
+    }));
+  }
+
+  return included;
 }
 
 export const EditSalePage: React.FC = () => {
@@ -149,6 +179,7 @@ export const EditSalePage: React.FC = () => {
               ...item,
               editedStylistId: item.stylistId,
               editedStylistName: item.stylistName,
+              editedIncludedServices: hydrateIncludedServices(item),
             }))
           );
         }
@@ -163,20 +194,32 @@ export const EditSalePage: React.FC = () => {
   }, [id, getSaleById]);
 
   const handleStylistChange = useCallback(
-    (itemId: string, stylistId: string) => {
+    (itemId: string, stylistId: string, includedServiceId?: string) => {
       const selectedStaff = staff.find((s) => s.id === stylistId);
-      if (!selectedStaff) return;
+      const nextStylistId = selectedStaff?.id ?? '';
+      const nextStylistName = selectedStaff ? selectedStaff.nameBn || selectedStaff.name : '';
 
       setEditedItems((prev) =>
-        prev.map((item) =>
-          item.id === itemId
-            ? {
-                ...item,
-                editedStylistId: selectedStaff.id,
-                editedStylistName: selectedStaff.nameBn || selectedStaff.name,
-              }
-            : item
-        )
+        prev.map((item) => {
+          if (item.id !== itemId) return item;
+
+          if (includedServiceId) {
+            return {
+              ...item,
+              editedIncludedServices: item.editedIncludedServices.map((service) =>
+                service.serviceId === includedServiceId || (!service.serviceId && service.nameBn === includedServiceId)
+                  ? { ...service, stylistId: nextStylistId, stylistName: nextStylistName }
+                  : service
+              ),
+            };
+          }
+
+          return {
+            ...item,
+            editedStylistId: nextStylistId,
+            editedStylistName: nextStylistName,
+          };
+        })
       );
     },
     [staff]
@@ -195,9 +238,10 @@ export const EditSalePage: React.FC = () => {
           name: item.name,
           nameBn: item.nameBn,
           price: item.price,
-          stylistId: item.editedStylistId,
-          stylistName: item.editedStylistName,
-          includedItems: item.includedItems,
+          stylistId: item.editedIncludedServices.length > 0 ? '' : item.editedStylistId,
+          stylistName: item.editedIncludedServices.length > 0 ? '' : item.editedStylistName,
+          includedItems: item.editedIncludedServices.map((service) => service.nameBn),
+          includedServices: item.editedIncludedServices,
         })),
         discounts: originalSale.discounts,
         subtotal: originalSale.subtotal,
@@ -239,16 +283,39 @@ export const EditSalePage: React.FC = () => {
             <ItemName>{item.nameBn}</ItemName>
             <strong>{item.priceFormatted}</strong>
           </ItemHeader>
-          <StylistSelect
-            value={item.editedStylistId}
-            onChange={(e) => handleStylistChange(item.id, e.target.value)}
-          >
-            {staff.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nameBn || s.name}
-              </option>
-            ))}
-          </StylistSelect>
+          {item.editedIncludedServices.length > 0 ? (
+            item.editedIncludedServices.map((service, index) => {
+              const serviceKey = service.serviceId || service.nameBn || String(index);
+              return (
+                <IncludedServiceBlock key={`${item.id}-${serviceKey}-${index}`}>
+                  <IncludedServiceName>{service.nameBn}</IncludedServiceName>
+                  <StylistSelect
+                    value={service.stylistId}
+                    onChange={(e) => handleStylistChange(item.id, e.target.value, serviceKey)}
+                  >
+                    <option value="">{t.createSale.noStylist}</option>
+                    {staff.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.nameBn || s.name}
+                      </option>
+                    ))}
+                  </StylistSelect>
+                </IncludedServiceBlock>
+              );
+            })
+          ) : (
+            <StylistSelect
+              value={item.editedStylistId}
+              onChange={(e) => handleStylistChange(item.id, e.target.value)}
+            >
+              <option value="">{t.createSale.noStylist}</option>
+              {staff.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nameBn || s.name}
+                </option>
+              ))}
+            </StylistSelect>
+          )}
         </ItemCard>
       ))}
 

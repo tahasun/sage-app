@@ -31,6 +31,7 @@ export const bn = {
     // Stylist
     selectStylist: 'স্টাইলিস্ট নির্বাচন করুন',
     stylist: 'স্টাইলিস্ট',
+    noStylist: 'কোনো স্টাইলিস্ট নেই',
     addNewStylist: '+ নতুন নাম লিখুন',
     // Payment
     paymentMethod: 'পেমেন্ট পদ্ধতি',
@@ -40,8 +41,6 @@ export const bn = {
     bkash: 'বিকাশ',
     bkashTransactionId: 'ট্রানজেকশন আইডি (ঐচ্ছিক)',
     bkashTransactionIdPlaceholder: 'যেমন: 8HK7D9F2X3',
-    // Validation
-    selectAllStylists: 'সব সেবায় স্টাইলিস্ট নির্বাচন করলে সংরক্ষণ করা যাবে',
   },
 
   // Invoice Preview Screen
@@ -102,7 +101,7 @@ export const bn = {
     // Edit flow
     editSale: 'সংশোধন করুন',
     printInvoice: 'চালান প্রিন্ট করুন',
-    amendingInvoice: 'সংশোধন করা হচ্ছ',
+    amendingInvoice: 'সংশোধন করা হচ্ছে',
     editNote: 'সব তথ্য আগে থেকে পূরণ করা — প্রয়োজনমতো পরিবর্তন করুন',
     amendNote: 'সংরক্ষণ করলে মূল চালান',
     amendNoteEnd: 'এর বদলে একটি নতুন সংশোধিত চালান তৈরি হবে',

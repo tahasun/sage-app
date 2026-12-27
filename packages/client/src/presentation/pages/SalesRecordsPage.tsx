@@ -14,7 +14,7 @@ import { ErrorBanner } from '../components/ErrorBanner/ErrorBanner';
 import { toUserError } from '../errors';
 
 const Page = styled.div`
-  padding: 24px 16px 120px;
+  padding: 24px 16px calc(120px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`

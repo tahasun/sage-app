@@ -1,5 +1,7 @@
-import { SaleItemType, PaymentMethod, SaleStatus } from '@domain/entities/Sale';
+import { SaleItemType, PaymentMethod, SaleStatus, SaleIncludedService } from '@domain/entities/Sale';
 import { AppliedDiscountDTO } from './OfferDTO';
+
+export type SaleIncludedServiceDTO = SaleIncludedService;
 
 // Data Transfer Object for Sale Item
 export interface SaleItemDTO {
@@ -13,6 +15,7 @@ export interface SaleItemDTO {
   stylistId: string;
   stylistName: string;
   includedItems?: string[];
+  includedServices?: SaleIncludedServiceDTO[];
 }
 
 // Payment info DTO
@@ -60,6 +63,7 @@ export interface CreateSaleDTO {
     stylistId: string;
     stylistName: string;
     includedItems?: string[];
+    includedServices?: SaleIncludedServiceDTO[];
   }[];
   discounts?: AppliedDiscountDTO[];
   subtotal?: number;

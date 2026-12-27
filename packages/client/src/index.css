@@ -19,11 +19,23 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
+  min-height: 100dvh;
+  max-width: 100%;
   background: #f4f3ee;
+}
+
+html,
+body {
+  overflow-x: hidden;
 }
 
 body {
   min-width: 320px;
+}
+
+img,
+svg {
+  max-width: 100%;
 }
 
 button,

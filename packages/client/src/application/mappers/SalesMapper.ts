@@ -1,4 +1,4 @@
-import { Sale, SaleItem, SaleDiscount } from '@domain/entities/Sale';
+import { Sale, SaleItem, SaleDiscount, resolveIncludedServices } from '@domain/entities/Sale';
 import { Invoice } from '@domain/entities/Invoice';
 import { Price } from '@domain/value-objects/Price';
 import { SaleDTO, SaleItemDTO } from '../dto/SaleDTO';
@@ -20,6 +20,7 @@ export class SalesMapper {
       stylistId: item.stylistId,
       stylistName: item.stylistName,
       includedItems: item.includedItems,
+      includedServices: resolveIncludedServices(item),
     };
   }
 
@@ -69,7 +70,7 @@ export class SalesMapper {
     };
   }
 
-  static toInvoiceDTO(invoice: Invoice, copyNumber: string = '1/2'): InvoiceDTO {
+  static toInvoiceDTO(invoice: Invoice, copyNumber = ''): InvoiceDTO {
     return {
       copyType: invoice.getCopyType(),
       copyLabel: invoice.getCopyLabel(),
