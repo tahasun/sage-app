@@ -13,20 +13,20 @@ import { PinGate } from '@presentation/components/PinGate/PinGate';
 import { theme } from '@presentation/theme';
 
 const AppContainer = styled.div`
-  min-height: 100vh;
+  min-height: 100dvh;
   background: ${theme.bg};
 `;
 
 const PhoneShell = styled.div`
   width: min(100%, ${theme.phone});
-  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0 auto;
   position: relative;
   background: ${theme.bg};
 `;
 
 const MainContent = styled.main`
-  min-height: 100vh;
+  min-height: 100dvh;
 `;
 
 function App() {

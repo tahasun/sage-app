@@ -5,25 +5,33 @@ import { Price } from '@domain/value-objects/Price';
 
 const ModalOverlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 16px;
+  box-sizing: border-box;
   z-index: 1000;
 `;
 
 const ModalContent = styled.div`
   background: white;
   border-radius: 12px;
-  padding: 24px;
+  padding: 20px 16px 16px;
   max-width: 480px;
-  width: 90%;
-  max-height: 90vh;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+`;
+
+const ModalBody = styled.div`
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  min-height: 0;
 `;
 
 const ModalHeader = styled.div`
@@ -218,7 +226,8 @@ const PriceValue = styled.div`
 const ActionButtons = styled.div`
   display: flex;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 16px;
+  flex-shrink: 0;
 `;
 
 const CancelButton = styled.button`
@@ -306,6 +315,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <CloseButton onClick={onCancel}>&times;</CloseButton>
         </ModalHeader>
 
+        <ModalBody>
         <ServiceName>{serviceNameBn}</ServiceName>
         <Prompt>{variants.promptBn}</Prompt>
 
@@ -361,6 +371,7 @@ export const VariantSelector: React.FC<VariantSelectorProps> = ({
           <PriceLabel>নির্বাচিত মূল্য</PriceLabel>
           <PriceValue>{formatPrice(selectedOption.price)}</PriceValue>
         </SelectedPrice>
+        </ModalBody>
 
         <ActionButtons>
           <CancelButton onClick={onCancel}>বাতিল</CancelButton>

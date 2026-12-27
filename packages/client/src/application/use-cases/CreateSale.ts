@@ -21,6 +21,7 @@ export class CreateSaleUseCase {
       stylistId: item.stylistId,
       stylistName: item.stylistName,
       includedItems: item.includedItems,
+      includedServices: item.includedServices,
     }));
 
     // Map discounts from DTO to domain model

@@ -11,7 +11,7 @@ import { ErrorBanner } from '../components/ErrorBanner/ErrorBanner';
 import { toUserError } from '../errors';
 
 const Page = styled.div`
-  padding: 24px 16px 160px;
+  padding: 24px 16px calc(160px + env(safe-area-inset-bottom));
 `;
 
 const Title = styled.h1`
@@ -39,16 +39,20 @@ const AddButton = styled.button`
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
+  height: 100dvh;
   background: ${theme.bg};
   z-index: 50;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 `;
 
 const Sheet = styled.div`
   width: min(100%, ${theme.phone});
-  min-height: 100vh;
+  height: 100%;
+  box-sizing: border-box;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 `;
 
 const Loading = styled.div`

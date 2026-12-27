@@ -1,6 +1,7 @@
 import React from 'react';
 import styled from 'styled-components';
 import { InvoiceDTO } from '@application/dto/InvoiceDTO';
+import { collectItemStylistNames, resolveIncludedServices } from '@domain/entities/Sale';
 import { t } from '@i18n';
 import { theme } from '../../theme';
 
@@ -11,6 +12,8 @@ interface InvoicePreviewProps {
 
 const CompactCard = styled.div`
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: ${theme.card};
   border: 1px solid ${theme.line};
   border-radius: 20px;
@@ -35,6 +38,7 @@ const SalonAddress = styled.p`
   text-align: center;
   color: ${theme.muted};
   font-size: 13px;
+  overflow-wrap: anywhere;
 `;
 
 const Divider = styled.div`
@@ -61,9 +65,16 @@ const ItemRow = styled.div`
 const ItemName = styled.div`
   font-size: 16px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 `;
 
 const Included = styled.div`
+  margin-top: 4px;
+  color: ${theme.muted};
+  font-size: 13px;
+`;
+
+const ServedBy = styled.div`
   margin-top: 4px;
   color: ${theme.muted};
   font-size: 13px;
@@ -238,7 +249,7 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
     return (
       <CompactCard>
         <CopyLabel>
-          {invoice.copyLabel} · {invoice.copyNumber}
+          {invoice.copyNumber ? `${invoice.copyLabel} · ${invoice.copyNumber}` : invoice.copyLabel}
         </CopyLabel>
         <SalonName>{invoice.salonName}</SalonName>
         <SalonAddress>{invoice.salonAddress}</SalonAddress>
@@ -249,19 +260,33 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
           </span>
           <span>{invoice.dateFormatted}</span>
         </MetaRow>
-        {invoice.items.map((item) => (
-          <ItemRow key={item.id}>
-            <div>
-              <ItemName>{item.nameBn}</ItemName>
-              {item.includedItems && item.includedItems.length > 0 && (
-                <Included>
-                  {t.invoice.included}: {item.includedItems.join(', ')}
-                </Included>
-              )}
-            </div>
-            <ItemPrice>{item.priceFormatted}</ItemPrice>
-          </ItemRow>
-        ))}
+        {invoice.items.map((item) => {
+          const includedServices = resolveIncludedServices(item);
+          const stylistNames = collectItemStylistNames(item);
+          return (
+            <ItemRow key={item.id}>
+              <div>
+                <ItemName>{item.nameBn}</ItemName>
+                {includedServices.length > 0 && (
+                  <Included>
+                    {t.invoice.included}:{' '}
+                    {includedServices
+                      .map((service) =>
+                        service.stylistName ? `${service.nameBn} — ${service.stylistName}` : service.nameBn
+                      )
+                      .join(', ')}
+                  </Included>
+                )}
+                {stylistNames.length > 0 && (
+                  <ServedBy>
+                    {t.invoice.columnServedBy}: {Array.from(new Set(stylistNames)).join(', ')}
+                  </ServedBy>
+                )}
+              </div>
+              <ItemPrice>{item.priceFormatted}</ItemPrice>
+            </ItemRow>
+          );
+        })}
         {invoice.discounts?.map((discount) => (
           <DiscountRow key={discount.offerId}>
             <span>{discount.offerNameBn}</span>
@@ -280,7 +305,7 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
   return (
     <PrintContainer>
       <PrintCopyLabel>
-        {invoice.copyLabel} · {invoice.copyNumber}
+        {invoice.copyNumber ? `${invoice.copyLabel} · ${invoice.copyNumber}` : invoice.copyLabel}
       </PrintCopyLabel>
       <PrintHeader>
         <LogoPlaceholder>S</LogoPlaceholder>
@@ -307,21 +332,29 @@ export const InvoicePreview: React.FC<InvoicePreviewProps> = ({ invoice, compact
           </tr>
         </thead>
         <tbody>
-          {invoice.items.map((item, index) => (
-            <TableRow key={item.id}>
-              <TableCell $align="center">{index + 1}</TableCell>
-              <TableCell>
-                {item.nameBn}
-                {item.includedItems && item.includedItems.length > 0 && (
-                  <IncludedItems>
-                    {t.invoice.included}: {item.includedItems.join(', ')}
-                  </IncludedItems>
-                )}
-              </TableCell>
-              <TableCell>{item.stylistName}</TableCell>
-              <TableCell $align="right">{item.priceFormatted}</TableCell>
-            </TableRow>
-          ))}
+          {invoice.items.map((item, index) => {
+            const includedServices = resolveIncludedServices(item);
+            const stylistNames = Array.from(new Set(collectItemStylistNames(item)));
+            return (
+              <TableRow key={item.id}>
+                <TableCell $align="center">{index + 1}</TableCell>
+                <TableCell>
+                  {item.nameBn}
+                  {includedServices.length > 0 && (
+                    <IncludedItems>
+                      {includedServices
+                        .map((service) =>
+                          service.stylistName ? `${service.nameBn} — ${service.stylistName}` : service.nameBn
+                        )
+                        .join(', ')}
+                    </IncludedItems>
+                  )}
+                </TableCell>
+                <TableCell>{stylistNames.length > 0 ? stylistNames.join(', ') : '—'}</TableCell>
+                <TableCell $align="right">{item.priceFormatted}</TableCell>
+              </TableRow>
+            );
+          })}
         </tbody>
       </ItemsTable>
       {invoice.discounts && invoice.discounts.length > 0 && (

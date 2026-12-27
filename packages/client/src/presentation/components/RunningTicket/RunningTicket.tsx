@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { t } from '@i18n';
 import { StaffDTO } from '@application/dto/StaffDTO';
 import { OfferDTO, AppliedDiscountDTO } from '@application/dto/OfferDTO';
-import { CartItem, PaymentMethod, PaymentInfo } from '../../hooks/useCart';
+import { CartItem, CartIncludedService, PaymentMethod, PaymentInfo } from '../../hooks/useCart';
 import { theme } from '../../theme';
 
 interface RunningTicketProps {
@@ -20,10 +20,9 @@ interface RunningTicketProps {
   customDiscount: number;
   onSetCustomDiscount: (amount: number) => void;
   payment: PaymentInfo;
-  allItemsHaveStylist: boolean;
   canCheckout: boolean;
   onRemoveItem: (id: string) => void;
-  onSetStylist: (itemId: string, stylist: StaffDTO) => void;
+  onSetStylist: (itemId: string, stylist: StaffDTO | null, includedServiceId?: string) => void;
   onToggleDiscount: (offer: OfferDTO) => void;
   isDiscountApplied: (offerId: string) => boolean;
   onSetPaymentMethod: (method: PaymentMethod) => void;
@@ -40,17 +39,21 @@ interface RunningTicketProps {
 const Overlay = styled.div`
   position: fixed;
   inset: 0;
+  height: 100dvh;
   background: ${theme.bg};
   z-index: 50;
   display: flex;
   justify-content: center;
+  overflow: hidden;
 `;
 
 const Sheet = styled.div`
   width: min(100%, ${theme.phone});
-  min-height: 100vh;
-  padding: 24px 16px 120px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 24px 16px calc(120px + env(safe-area-inset-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 `;
 
 const Title = styled.h1`
@@ -59,9 +62,9 @@ const Title = styled.h1`
   font-weight: 800;
 `;
 
-const ItemCard = styled.div<{ $needsStylist: boolean }>`
+const ItemCard = styled.div`
   background: ${theme.card};
-  border: 1.5px solid ${(p) => (p.$needsStylist ? '#d9a39a' : theme.line)};
+  border: 1.5px solid ${theme.line};
   border-radius: ${theme.radius};
   padding: 14px 16px;
   margin-bottom: 10px;
@@ -83,14 +86,25 @@ const ItemPrice = styled.div`
   font-weight: 600;
 `;
 
-const StylistButton = styled.button<{ $missing: boolean }>`
+const StylistButton = styled.button`
   display: block;
   margin-top: 6px;
   background: none;
   border: none;
   padding: 0;
   font-size: 13px;
-  color: ${(p) => (p.$missing ? theme.danger : theme.muted)};
+  color: ${theme.muted};
+`;
+
+const IncludedServiceRow = styled.div`
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid ${theme.line};
+`;
+
+const IncludedServiceName = styled.div`
+  font-size: 14px;
+  font-weight: 600;
 `;
 
 const OfferButton = styled.button`
@@ -203,10 +217,12 @@ const Input = styled.input`
 
 const Footer = styled.div`
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  transform: translateX(-50%);
   width: min(100%, ${theme.phone});
+  margin: 0 auto;
+  box-sizing: border-box;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
   background: ${theme.bg};
 `;
@@ -241,9 +257,12 @@ const PickerOverlay = styled.div`
 
 const PickerCard = styled.div`
   width: min(100%, ${theme.phone});
+  max-height: min(80dvh, 100%);
+  overflow-y: auto;
+  box-sizing: border-box;
   background: ${theme.card};
   border-radius: 20px 20px 0 0;
-  padding: 20px 16px 16px;
+  padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
 `;
 
 const PickerTitle = styled.h2`
@@ -286,7 +305,6 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
   customDiscount,
   onSetCustomDiscount,
   payment,
-  allItemsHaveStylist,
   canCheckout,
   onRemoveItem,
   onSetStylist,
@@ -301,6 +319,7 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
   checkingOut = false,
 }) => {
   const [pickerItemId, setPickerItemId] = useState<string | null>(null);
+  const [pickerIncludedServiceId, setPickerIncludedServiceId] = useState<string | null>(null);
   const [pendingStylist, setPendingStylist] = useState<StaffDTO | null>(null);
   const [showOffers, setShowOffers] = useState(appliedDiscounts.some((discount) => discount.offerId !== 'custom-flat'));
   const [showFlatDiscount, setShowFlatDiscount] = useState(customDiscount > 0);
@@ -310,17 +329,28 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
     [items, pickerItemId]
   );
 
-  const openPicker = (item: CartItem) => {
+  const pickerIncludedService = useMemo(() => {
+    if (!pickerItem || !pickerIncludedServiceId) return null;
+    return pickerItem.includedServices?.find((service) => service.serviceId === pickerIncludedServiceId) ?? null;
+  }, [pickerItem, pickerIncludedServiceId]);
+
+  const closePicker = () => {
+    setPickerItemId(null);
+    setPickerIncludedServiceId(null);
+    setPendingStylist(null);
+  };
+
+  const openPicker = (item: CartItem, includedService?: CartIncludedService) => {
     setPickerItemId(item.id);
-    setPendingStylist(item.stylist);
+    setPickerIncludedServiceId(includedService?.serviceId ?? null);
+    setPendingStylist(includedService ? includedService.stylist : item.stylist);
   };
 
   const confirmPicker = () => {
-    if (pickerItem && pendingStylist) {
-      onSetStylist(pickerItem.id, pendingStylist);
+    if (pickerItem) {
+      onSetStylist(pickerItem.id, pendingStylist, pickerIncludedServiceId ?? undefined);
     }
-    setPickerItemId(null);
-    setPendingStylist(null);
+    closePicker();
   };
 
   return (
@@ -331,17 +361,30 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
         </Title>
 
         {items.map((item) => (
-          <ItemCard key={item.id} $needsStylist={!item.stylist}>
+          <ItemCard key={item.id}>
             <ItemHeader>
               <ItemName>{item.nameBn}</ItemName>
               <ItemPrice>{item.priceFormatted}</ItemPrice>
             </ItemHeader>
-            <StylistButton $missing={!item.stylist} onClick={() => openPicker(item)}>
-              {item.stylist
-                ? `${t.createSale.stylist}: ${item.stylist.nameBn} ✓`
-                : `${t.createSale.selectStylist} ▾`}
-            </StylistButton>
-            <StylistButton $missing={false} onClick={() => onRemoveItem(item.id)}>
+            {item.type === 'bundle' && item.includedServices && item.includedServices.length > 0 ? (
+              item.includedServices.map((service) => (
+                <IncludedServiceRow key={service.serviceId}>
+                  <IncludedServiceName>{service.nameBn}</IncludedServiceName>
+                  <StylistButton onClick={() => openPicker(item, service)}>
+                    {service.stylist
+                      ? `${t.createSale.stylist}: ${service.stylist.nameBn} ✓`
+                      : `${t.createSale.selectStylist} ▾`}
+                  </StylistButton>
+                </IncludedServiceRow>
+              ))
+            ) : (
+              <StylistButton onClick={() => openPicker(item)}>
+                {item.stylist
+                  ? `${t.createSale.stylist}: ${item.stylist.nameBn} ✓`
+                  : `${t.createSale.selectStylist} ▾`}
+              </StylistButton>
+            )}
+            <StylistButton onClick={() => onRemoveItem(item.id)}>
               মুছুন
             </StylistButton>
           </ItemCard>
@@ -475,15 +518,21 @@ export const RunningTicket: React.FC<RunningTicketProps> = ({
         >
           {checkingOut ? t.common.loading : t.createSale.createSaleButton}
         </SaveButton>
-        {!allItemsHaveStylist && <Hint>{t.createSale.selectAllStylists}</Hint>}
       </Footer>
 
       {pickerItem && (
-        <PickerOverlay onClick={() => setPickerItemId(null)}>
+        <PickerOverlay onClick={closePicker}>
           <PickerCard onClick={(e) => e.stopPropagation()}>
             <PickerTitle>
-              {pickerItem.nameBn} — {t.createSale.stylist}
+              {(pickerIncludedService?.nameBn || pickerItem.nameBn)} — {t.createSale.stylist}
             </PickerTitle>
+            <StaffButton
+              $active={pendingStylist === null}
+              onClick={() => setPendingStylist(null)}
+            >
+              {t.createSale.noStylist}
+              {pendingStylist === null ? ' ✓' : ''}
+            </StaffButton>
             {staff.map((person) => (
               <StaffButton
                 key={person.id}

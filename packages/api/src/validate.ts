@@ -67,6 +67,11 @@ function asOptionalString(value: unknown, label: string, max = 200): string | un
   return asString(value, label, { max });
 }
 
+function asEmptyableString(value: unknown, label: string, max = 80): string {
+  if (value === undefined || value === null || value === '') return '';
+  return asString(value, label, { min: 0, max });
+}
+
 function asNumber(value: unknown, label: string, options: { min?: number; max?: number } = {}): number {
   const number = typeof value === 'number' ? value : Number(value);
   if (!Number.isFinite(number)) fail(`${label} must be a number`);
@@ -187,6 +192,14 @@ export function parseOfferWrite(body: unknown, partial = false): Partial<OfferWr
   return result;
 }
 
+export interface SaleIncludedServiceWrite {
+  serviceId: string;
+  name: string;
+  nameBn: string;
+  stylistId: string;
+  stylistName: string;
+}
+
 export interface SaleItemWrite {
   id?: string;
   type: 'service' | 'bundle';
@@ -197,6 +210,7 @@ export interface SaleItemWrite {
   stylistId: string;
   stylistName: string;
   includedItems?: string[];
+  includedServices?: SaleIncludedServiceWrite[];
 }
 
 export interface SaleDiscountWrite {
@@ -231,13 +245,16 @@ function parseSaleItem(value: unknown, index: number): SaleItemWrite {
   const type = asString(item.type, `items[${index}].type`);
   if (type !== 'service' && type !== 'bundle') fail(`items[${index}].type is invalid`);
 
-  const includedItems = item.includedItems === undefined
-    ? undefined
-    : Array.isArray(item.includedItems)
-      ? item.includedItems.map((entry, entryIndex) =>
-          asString(entry, `items[${index}].includedItems[${entryIndex}]`, { max: 120 })
-        )
-      : fail(`items[${index}].includedItems must be an array`);
+  const includedServices = parseIncludedServices(item, index);
+  const includedItems = includedServices
+    ? includedServices.map((service) => service.nameBn)
+    : item.includedItems === undefined
+      ? undefined
+      : Array.isArray(item.includedItems)
+        ? item.includedItems.map((entry, entryIndex) =>
+            asString(entry, `items[${index}].includedItems[${entryIndex}]`, { max: 120 })
+          )
+        : fail(`items[${index}].includedItems must be an array`);
 
   return {
     id: asOptionalString(item.id, `items[${index}].id`, 80),
@@ -246,10 +263,49 @@ function parseSaleItem(value: unknown, index: number): SaleItemWrite {
     name: asString(item.name, `items[${index}].name`, { max: 120 }),
     nameBn: asString(item.nameBn, `items[${index}].nameBn`, { max: 120 }),
     price: asNumber(item.price, `items[${index}].price`, { min: 0 }),
-    stylistId: asString(item.stylistId, `items[${index}].stylistId`, { max: 80 }),
-    stylistName: asString(item.stylistName, `items[${index}].stylistName`, { max: 80 }),
+    stylistId: asEmptyableString(item.stylistId, `items[${index}].stylistId`, 80),
+    stylistName: asEmptyableString(item.stylistName, `items[${index}].stylistName`, 80),
     includedItems,
+    includedServices,
   };
+}
+
+function parseIncludedServices(
+  item: Record<string, unknown>,
+  index: number
+): SaleIncludedServiceWrite[] | undefined {
+  const raw = item.includedServices ?? (
+    Array.isArray(item.includedItems) && item.includedItems.some((entry) => entry && typeof entry === 'object')
+      ? item.includedItems
+      : undefined
+  );
+
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) fail(`items[${index}].includedServices must be an array`);
+
+  return raw.map((entry, entryIndex) => {
+    const label = `items[${index}].includedServices[${entryIndex}]`;
+    if (typeof entry === 'string') {
+      const nameBn = asString(entry, label, { max: 120 });
+      return {
+        serviceId: '',
+        name: nameBn,
+        nameBn,
+        stylistId: '',
+        stylistName: '',
+      };
+    }
+
+    const service = asRecord(entry, label);
+    const nameBn = asString(service.nameBn ?? service.name, `${label}.nameBn`, { max: 120 });
+    return {
+      serviceId: asEmptyableString(service.serviceId, `${label}.serviceId`, 80),
+      name: asEmptyableString(service.name, `${label}.name`, 120) || nameBn,
+      nameBn,
+      stylistId: asEmptyableString(service.stylistId, `${label}.stylistId`, 80),
+      stylistName: asEmptyableString(service.stylistName, `${label}.stylistName`, 80),
+    };
+  });
 }
 
 function parseDiscount(value: unknown, index: number): SaleDiscountWrite {
