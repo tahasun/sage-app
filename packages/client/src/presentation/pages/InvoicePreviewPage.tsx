@@ -99,7 +99,10 @@ export const InvoicePreviewPage: React.FC = () => {
       try {
         setLoadError(null);
         const useCase = di.getGetSalesHistoryUseCase();
+        const catalog = await di.getGetCatalogUseCase().execute();
         const saleDTO = await useCase.getSaleById(id);
+        const serviceNames = new Map(catalog.services.map((service) => [service.id, service.title]));
+        const bundleNames = new Map(catalog.bundles.map((bundle) => [bundle.id, bundle.name]));
 
         if (saleDTO) {
           setInvoice({
@@ -111,7 +114,17 @@ export const InvoicePreviewPage: React.FC = () => {
             invoiceNumber: saleDTO.invoiceNumber,
             date: saleDTO.date,
             dateFormatted: saleDTO.dateFormatted,
-            items: saleDTO.items,
+            items: saleDTO.items.map((item) => ({
+              ...item,
+              name:
+                (item.type === 'bundle'
+                  ? bundleNames.get(item.referenceId)
+                  : serviceNames.get(item.referenceId)) || item.name,
+              includedServices: item.includedServices?.map((service) => ({
+                ...service,
+                name: serviceNames.get(service.serviceId) || service.name,
+              })),
+            })),
             subtotal: saleDTO.subtotal,
             subtotalFormatted: saleDTO.subtotalFormatted,
             discounts: saleDTO.discounts,

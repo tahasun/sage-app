@@ -68,14 +68,14 @@ export const PackageListAdmin: React.FC<PackageListAdminProps> = ({
       {packages.map((pkg) => (
         <PackageCard key={pkg.id} onClick={() => onSelectPackage(pkg)}>
           <PackageHeader>
-            <PackageName>{pkg.nameBn}</PackageName>
+            <PackageName>{pkg.name}</PackageName>
             <div>
               <PackagePrice>{pkg.priceFormatted} ✎</PackagePrice>
               {pkg.hasDiscount && <OriginalPrice>{pkg.originalPriceFormatted}</OriginalPrice>}
             </div>
           </PackageHeader>
           <IncludedServices>
-            {t.catalog.included}: {pkg.includedServices.map((s) => s.titleBn).join(', ')}
+            {t.catalog.included}: {pkg.includedServices.map((s) => s.title).join(', ')}
           </IncludedServices>
         </PackageCard>
       ))}

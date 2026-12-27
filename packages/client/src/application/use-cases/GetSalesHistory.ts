@@ -237,8 +237,9 @@ export class GetSalesHistoryUseCase {
 
     sales.forEach(sale => {
       sale.items.forEach(item => {
-        const current = serviceMap.get(item.nameBn) || 0;
-        serviceMap.set(item.nameBn, current + 1);
+        const serviceName = item.name || item.nameBn;
+        const current = serviceMap.get(serviceName) || 0;
+        serviceMap.set(serviceName, current + 1);
       });
     });
 

@@ -118,7 +118,7 @@ export const ServiceSearch: React.FC<ServiceSearchProps> = ({
           {filteredServices.length > 0 ? (
             filteredServices.map((service) => (
               <DropdownItem key={service.id} type="button" onClick={() => handleSelect(service)}>
-                <span>{service.titleBn}</span>
+                <span>{service.title}</span>
                 <span>{service.displayPriceFormatted}</span>
               </DropdownItem>
             ))

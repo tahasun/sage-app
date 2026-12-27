@@ -234,6 +234,6 @@ export class Sale {
   }
 
   getItemsSummary(): string {
-    return this.items.map((item) => item.nameBn).join(', ');
+    return this.items.map((item) => item.name || item.nameBn).join(', ');
   }
 }
